@@ -1,0 +1,5 @@
+{
+  "name": "Brand Identity Generator",
+  "description": "Generate a complete brand identity, including primary and secondary logos, a 5-color hex palette with usage notes, and suggested Google Font pairings for headers and body text, based on your company's mission statement.",
+  "requestFramePermissions": []
+}
