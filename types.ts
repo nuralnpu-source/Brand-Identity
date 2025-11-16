@@ -19,7 +19,7 @@ export interface FontPairing {
 }
 
 export interface BrandIdentity {
-  primaryLogoUrl: string | null;
+  primaryLogoUrls: string[]; // Changed from primaryLogoUrl: string | null;
   secondaryMarkUrl: string | null;
   colorPalette: ColorPaletteItem[];
   fontPairings: FontPairing[];

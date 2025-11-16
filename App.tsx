@@ -20,14 +20,14 @@ const App: React.FC = () => {
     setCompanyMission(mission);
 
     try {
-      const [primaryLogoUrl, secondaryMarkUrl, brandElements] = await Promise.all([
-        generateLogo(mission),
+      const [primaryLogoUrls, secondaryMarkUrl, brandElements] = await Promise.all([
+        generateLogo(mission), // Now returns string[]
         generateSecondaryMark(mission),
         generateBrandElements(mission),
       ]);
 
       setBrandIdentity({
-        primaryLogoUrl,
+        primaryLogoUrls, // Assigned directly
         secondaryMarkUrl,
         colorPalette: brandElements.colorPalette,
         fontPairings: brandElements.fontPairings,

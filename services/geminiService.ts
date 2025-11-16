@@ -13,30 +13,47 @@ const createGeminiClient = (): GoogleGenAI => {
 
 export const generateLogo = async (
   mission: string,
-): Promise<string | null> => {
+): Promise<string[]> => {
   try {
     const ai = createGeminiClient();
-    const prompt = `A highly stylized and modern logo design for a company whose mission is: "${mission}". Focus on abstract representation, clean lines, and a professional aesthetic. Ensure a 1:1 aspect ratio.`;
+    const logoUrls: string[] = [];
 
-    const response = await ai.models.generateImages({
-      model: "imagen-4.0-generate-001",
-      prompt: prompt,
-      config: {
-        numberOfImages: 1,
-        outputMimeType: "image/jpeg",
-        aspectRatio: "1:1",
-      },
-    });
+    const aspectRatios = [
+      { type: 'square', ratio: '1:1', promptSuffix: 'a compact, square lockup.' },
+      { type: 'horizontal', ratio: '4:3', promptSuffix: 'a wide, horizontal lockup suitable for banners.' },
+      { type: 'vertical', ratio: '3:4', promptSuffix: 'a tall, vertical lockup for specific layouts.' },
+    ];
 
-    const base64ImageBytes: string | undefined =
-      response.generatedImages?.[0]?.image?.imageBytes;
-    if (base64ImageBytes) {
-      return `data:image/png;base64,${base64ImageBytes}`;
+    for (const { type, ratio, promptSuffix } of aspectRatios) {
+      const prompt = `A highly stylized and modern logo design for a company whose mission is: "${mission}". Generate ${promptSuffix} Focus on abstract representation, clean lines, and a professional aesthetic. Ensure consistent branding across these variations.`;
+
+      const response = await ai.models.generateImages({
+        model: "imagen-4.0-generate-001",
+        prompt: prompt,
+        config: {
+          numberOfImages: 1,
+          outputMimeType: "image/png",
+          aspectRatio: ratio,
+        },
+      });
+
+      const base64ImageBytes: string | undefined =
+        response.generatedImages?.[0]?.image?.imageBytes;
+      if (base64ImageBytes) {
+        logoUrls.push(`data:image/png;base64,${base64ImageBytes}`);
+      } else {
+        console.warn(`Could not generate ${type} logo for mission: "${mission}"`);
+      }
     }
-    return null;
+
+    if (logoUrls.length === 0) {
+      throw new Error("No logos could be generated.");
+    }
+
+    return logoUrls;
   } catch (error) {
-    console.error("Error generating logo:", error);
-    throw new Error("Failed to generate logo image.");
+    console.error("Error generating logo variations:", error);
+    throw new Error("Failed to generate logo image variations.");
   }
 };
 

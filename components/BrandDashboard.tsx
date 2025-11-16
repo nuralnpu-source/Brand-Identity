@@ -71,28 +71,39 @@ const BrandDashboard: React.FC<BrandDashboardProps> = ({
     yOffset += 10;
 
     doc.setFontSize(14);
-    if (brandIdentity.primaryLogoUrl) {
-      doc.text('Primary Logo:', 10, yOffset);
-      yOffset += 5;
-      doc.addImage(brandIdentity.primaryLogoUrl, 'PNG', 15, yOffset, 50, 50); // x, y, width, height
-      yOffset += 60;
+    if (brandIdentity.primaryLogoUrls.length > 0) {
+      brandIdentity.primaryLogoUrls.forEach((logoUrl, index) => {
+        const logoType = ['Square', 'Horizontal', 'Vertical'][index] || `Variation ${index + 1}`;
+        doc.text(`Primary Logo (${logoType}):`, 10, yOffset);
+        yOffset += 5;
+        doc.addImage(logoUrl, 'PNG', 15, yOffset, 50, 50, `primary-logo-${index}`);
+        yOffset += 60; // Space for image and a bit below
+
+        if (yOffset > 270) { // Check for new page
+          doc.addPage();
+          yOffset = 20;
+          doc.setFontSize(18);
+          doc.text('Logos (continued)', 10, yOffset);
+          yOffset += 15;
+          doc.setFontSize(14);
+        }
+      });
     } else {
-      doc.text('Primary Logo: Not generated.', 10, yOffset);
+      doc.text('Primary Logos: Not generated.', 10, yOffset);
       yOffset += 10;
     }
 
     if (brandIdentity.secondaryMarkUrl) {
       doc.text('Secondary Mark:', 10, yOffset);
       yOffset += 5;
-      doc.addImage(brandIdentity.secondaryMarkUrl, 'PNG', 15, yOffset, 50, 50); // x, y, width, height
+      doc.addImage(brandIdentity.secondaryMarkUrl, 'PNG', 15, yOffset, 50, 50, 'secondary-mark');
       yOffset += 60;
     } else {
       doc.text('Secondary Mark: Not generated.', 10, yOffset);
       yOffset += 10;
     }
 
-    // Check for new page if content exceeds current page
-    if (yOffset > 250) { // Arbitrary threshold, adjust as needed
+    if (yOffset > 250) { // Check for new page if content exceeds current page
       doc.addPage();
       yOffset = 20;
     }
@@ -269,7 +280,7 @@ const BrandDashboard: React.FC<BrandDashboardProps> = ({
       </div>
 
       <LogoDisplay
-        primaryLogoUrl={brandIdentity.primaryLogoUrl}
+        primaryLogoUrls={brandIdentity.primaryLogoUrls}
         secondaryMarkUrl={brandIdentity.secondaryMarkUrl}
         companyMission={companyMission} // Pass companyMission here
       />
